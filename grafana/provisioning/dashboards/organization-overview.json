@@ -1224,6 +1224,45 @@
               "transformations": [
                 {
                   "kind": "Transformation",
+                  "group": "filterByValue",
+                  "spec": {
+                    "options": {
+                      "type": "include",
+                      "match": "all",
+                      "filters": [
+                        {
+                          "fieldName": "Topics",
+                          "config": {
+                            "id": "regex",
+                            "options": {
+                              "value": "(^|, )(${topic:regex})(,|$)"
+                            }
+                          }
+                        },
+                        {
+                          "fieldName": "Archived",
+                          "config": {
+                            "id": "regex",
+                            "options": {
+                              "value": "^(${archived:regex})$"
+                            }
+                          }
+                        },
+                        {
+                          "fieldName": "Visibility",
+                          "config": {
+                            "id": "regex",
+                            "options": {
+                              "value": "^(${visibility:regex})$"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
@@ -1245,7 +1284,7 @@
               ]
             }
           },
-          "description": "All repositories in the ${organization} organization the token can see, most-recently-updated first. Uses the org repos REST endpoint with page pagination (pagination_max_pages=4 => up to 400 repos; bump it if the org grows past 400, but not so high that a trailing empty page is requested).",
+          "description": "All repositories in the ${organization} organization the token can see, most-recently-updated first. Uses the org repos REST endpoint with page pagination (pagination_max_pages=4 => up to 400 repos; bump it if the org grows past 400, but not so high that a trailing empty page is requested). The Topic, Archived and Visibility dropdowns filter the table client-side after all pages merge: a repository must match every dropdown (any of the selected topics, by exact topic name).",
           "id": 52,
           "links": [],
           "title": "All repositories",
@@ -1924,6 +1963,116 @@
           "name": "organization",
           "query": "minvws",
           "skipUrlSync": false
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "allowCustomValue": false,
+          "allValue": ".*",
+          "current": {
+            "text": [
+              "All"
+            ],
+            "value": [
+              "$__all"
+            ]
+          },
+          "definition": "",
+          "hide": "dontHide",
+          "includeAll": true,
+          "label": "Topic",
+          "multi": true,
+          "name": "topic",
+          "options": [],
+          "query": {
+            "datasource": {
+              "name": "P7DE29E761332DDA9"
+            },
+            "group": "yesoreyeram-infinity-datasource",
+            "kind": "DataQuery",
+            "spec": {
+              "infinityQuery": {
+                "columns": [],
+                "data": "",
+                "filters": [],
+                "format": "table",
+                "parser": "backend",
+                "refId": "",
+                "root_selector": "$map($.topics, function($t){ {\"topic\": $t} })",
+                "source": "url",
+                "type": "json",
+                "url": "https://api.github.com/orgs/${organization}/repos?per_page=100&sort=updated&direction=desc&type=all",
+                "url_options": {
+                  "data": "",
+                  "method": "GET"
+                },
+                "pagination_mode": "page",
+                "pagination_param_page_field_name": "page",
+                "pagination_param_page_field_type": "query",
+                "pagination_max_pages": 4
+              },
+              "meta": {
+                "valueField": "topic"
+              },
+              "queryType": "infinity",
+              "refId": "variable"
+            },
+            "version": "v0"
+          },
+          "refresh": "onDashboardLoad",
+          "regex": "",
+          "regexApplyTo": "value",
+          "skipUrlSync": false,
+          "sort": "alphabeticalAsc"
+        }
+      },
+      {
+        "kind": "CustomVariable",
+        "spec": {
+          "allowCustomValue": false,
+          "allValue": ".*",
+          "current": {
+            "text": [
+              "All"
+            ],
+            "value": [
+              "$__all"
+            ]
+          },
+          "hide": "dontHide",
+          "includeAll": true,
+          "label": "Archived",
+          "multi": true,
+          "name": "archived",
+          "options": [],
+          "query": "Active : false, Archived : true",
+          "skipUrlSync": false,
+          "valuesFormat": "csv"
+        }
+      },
+      {
+        "kind": "CustomVariable",
+        "spec": {
+          "allowCustomValue": false,
+          "allValue": ".*",
+          "current": {
+            "text": [
+              "All"
+            ],
+            "value": [
+              "$__all"
+            ]
+          },
+          "hide": "dontHide",
+          "includeAll": true,
+          "label": "Visibility",
+          "multi": true,
+          "name": "visibility",
+          "options": [],
+          "query": "public, private",
+          "skipUrlSync": false,
+          "valuesFormat": "csv"
         }
       }
     ]
